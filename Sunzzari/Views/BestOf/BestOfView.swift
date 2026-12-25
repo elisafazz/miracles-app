@@ -39,30 +39,28 @@ struct BestOfView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.miraclesBackground.ignoresSafeArea()
+        ZStack {
+            Color.miraclesBackground.ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    SerifNavHeader("Best Of", showsBack: false)
+            VStack(spacing: 0) {
+                SerifNavHeader("Best Of")
 
-                    searchField
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
+                searchField
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
 
-                    if isLoading {
-                        skeletonView
-                    } else {
-                        categoryFilter.padding(.vertical, 10)
-                        Color.miraclesDivider.frame(height: 0.5)
-                        entryList
-                    }
+                if isLoading {
+                    skeletonView
+                } else {
+                    categoryFilter.padding(.vertical, 10)
+                    Color.miraclesDivider.frame(height: 0.5)
+                    entryList
                 }
-
-                if selectedEntry == nil { fab }
             }
-            .toolbar(.hidden, for: .navigationBar)
+
+            if selectedEntry == nil { fab }
         }
+        .toolbar(.hidden, for: .navigationBar)
         .overlay {
             if let entry = selectedEntry {
                 ZStack {

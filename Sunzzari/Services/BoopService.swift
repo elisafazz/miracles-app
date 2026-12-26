@@ -1,6 +1,5 @@
 import Foundation
 import UIKit
-import UserNotifications
 
 enum BoopError: Error {
     case sendFailed
@@ -24,9 +23,8 @@ final class BoopService: @unchecked Sendable {
     private let lastCheckKey = "miracles_boop_last_check"
     private let handledKey = "miracles_boop_handled"
     private let lookback = 24 * 3600
-    private let bannerWindow = 3600
+    private let overlap = 300
     private let lock = NSLock()
-    private var opened: Set<String> = []
 
     /// Stable 6-char device tag used to filter out own sent messages
     private var deviceTag: String {
@@ -64,16 +62,6 @@ final class BoopService: @unchecked Sendable {
 
     // MARK: - Receive (foreground polling)
 
-    /// A tapped push leaves the delivered list, so it is remembered here instead.
-    func markOpened(title: String, body: String) {
-        lock.withLock { _ = opened.insert(pushKey(title: title, body: body)) }
-    }
-
-    /// iOS drops emoji from the X-Title header, so the ntfy copy of a title lacks what its push has.
-    private func pushKey(title: String, body: String) -> String {
-        title.filter { $0.isASCII && ($0.isLetter || $0.isNumber) } + "\n" + body
-    }
-
     /// True once per boop, also after it was read or cleared from the inbox.
     private func claim(_ event: NtfyEvent) -> Bool {
         lock.withLock {
@@ -88,7 +76,8 @@ final class BoopService: @unchecked Sendable {
         }
     }
 
-    func checkForBoops(showsBanner: Bool = true) async {
+    /// Fills the inbox silently: only the push rings.
+    func checkForBoops() async {
         let lastCheck = UserDefaults.standard.integer(forKey: lastCheckKey)
         let now = Int(Date().timeIntervalSince1970)
 
@@ -105,14 +94,12 @@ final class BoopService: @unchecked Sendable {
         pollReq.timeoutInterval = 10
         guard let (data, response) = try? await URLSession.shared.data(for: pollReq),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return }
-        UserDefaults.standard.set(now, forKey: lastCheckKey)
+        // ntfy can store a boop a little after its own time, so the next check looks back over this one.
+        UserDefaults.standard.set(now - overlap, forKey: lastCheckKey)
 
         let lines = String(data: data, encoding: .utf8)?
             .components(separatedBy: "\n")
             .filter { !$0.isEmpty } ?? []
-        let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
-            .map { pushKey(title: $0.request.content.title, body: $0.request.content.body) }
-        let shown = lock.withLock { opened }.union(delivered)
 
         for line in lines {
             guard
@@ -127,29 +114,13 @@ final class BoopService: @unchecked Sendable {
 
             let rawTitle = (event.title ?? "").trimmingCharacters(in: .whitespaces)
             let title = rawTitle.isEmpty ? "Boop 💛" : rawTitle
-            let inboxID = "miracles-boop-\(event.id)"
             NotificationInboxService.shared.append(
-                id: inboxID,
+                id: "miracles-boop-\(event.id)",
                 type: .boop,
                 title: title,
                 subtitle: event.message,
                 timestamp: Date(timeIntervalSince1970: TimeInterval(event.time))
             )
-
-            guard showsBanner, now - event.time <= bannerWindow,
-                  !shown.contains(pushKey(title: title, body: event.message)) else { continue }
-            let currentBadge = await UIApplication.shared.applicationIconBadgeNumber
-            let content = UNMutableNotificationContent()
-            content.title = title
-            content.body = event.message
-            content.sound = .default
-            content.badge = NSNumber(value: currentBadge + 1)
-            let req = UNNotificationRequest(
-                identifier: inboxID,
-                content: content,
-                trigger: nil // deliver immediately
-            )
-            try? await UNUserNotificationCenter.current().add(req)
         }
     }
 }

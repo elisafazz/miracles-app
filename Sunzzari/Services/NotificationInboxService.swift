@@ -52,19 +52,21 @@ final class NotificationInboxService: @unchecked Sendable {
     }
 
     /// Insert if missing, otherwise refresh title/subtitle/timestamp on an
-    /// existing entry. A read entry turns unread only for a story it did not
-    /// hold before. Used by aggregating syncs (e.g. stories-by-day) so the
+    /// existing entry. A read entry turns unread only for a story it never
+    /// held before. Used by aggregating syncs (e.g. stories-by-day) so the
     /// entry reflects the latest snapshot of that bucket without growing
     /// inbox cardinality.
     func upsert(id: String, type: InboxEntryType, title: String, subtitle: String, timestamp: Date, unseenIDs: [String]) {
         queue.async(flags: .barrier) {
             if let idx = self._entries.firstIndex(where: { $0.id == id }) {
                 let old = self._entries[idx]
-                let hasNew = old.storyIDs.map { !Set(unseenIDs).isSubset(of: $0) } ?? (timestamp > old.timestamp)
+                // Entries saved before storyIDs existed only have a time, saved in whole seconds.
+                let hasNew = old.storyIDs.map { !Set(unseenIDs).isSubset(of: $0) }
+                    ?? (timestamp.timeIntervalSince(old.timestamp) >= 1)
                 self._entries[idx] = InboxEntry(
                     id: id, type: type, timestamp: timestamp,
                     title: title, subtitle: subtitle, isRead: old.isRead && !hasNew,
-                    storyIDs: unseenIDs
+                    storyIDs: Array(Set(old.storyIDs ?? []).union(unseenIDs))
                 )
             } else {
                 let entry = InboxEntry(id: id, type: type, timestamp: timestamp,

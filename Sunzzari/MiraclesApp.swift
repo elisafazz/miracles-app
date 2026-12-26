@@ -119,17 +119,23 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         let id = notification.request.identifier
 
         // Increment badge for remote pushes (local notifications set their own badge)
-        if !id.hasPrefix("miracles-boop-") && !id.hasPrefix("miracles-status-") {
+        let body = notification.request.content.body
+        let isPush = notification.request.trigger is UNPushNotificationTrigger
+        if !id.hasPrefix("miracles-status-") {
             Task {
                 let delivered = await UNUserNotificationCenter.current().deliveredNotifications()
                 try? await UNUserNotificationCenter.current().setBadgeCount(delivered.count + 1)
+                guard isPush else { return }
+                // The push has no boop ID, so the inbox takes the boop from ntfy.
+                await BoopService.shared.checkForBoops()
+                let inbox = NotificationInboxService.shared
+                if inbox.entries.contains(where: { $0.type == .boop && $0.subtitle == body }) {
+                    try? await UNUserNotificationCenter.current().setBadgeCount(inbox.unreadCount)
+                }
             }
         }
 
-        if notification.request.trigger is UNPushNotificationTrigger {
-            // The push has no boop ID, so the inbox takes the boop from ntfy.
-            Task { await BoopService.shared.checkForBoops(showsBanner: false) }
-        } else if id == "miracles-weekly-bestof" {
+        if id == "miracles-weekly-bestof" {
             NotificationInboxService.shared.append(
                 id: weeklyInboxID(), type: .weeklyBestOf,
                 title: "Weekly Best Of",
@@ -154,9 +160,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let content = response.notification.request.content
-        BoopService.shared.markOpened(title: content.title, body: content.body)
-        if content.userInfo["destination"] as? String == "weekly-bestof" {
+        if response.notification.request.content.userInfo["destination"] as? String == "weekly-bestof" {
             AppDelegate.pendingWeeklyBestOfDeepLink = true
             NotificationCenter.default.post(name: .openWeeklyBestOf, object: nil)
         }

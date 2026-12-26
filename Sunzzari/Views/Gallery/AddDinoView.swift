@@ -9,6 +9,7 @@ struct AddPhotoView: View {
     @State private var selectedTags: Set<FamilyPhoto.Tag> = []
     @State private var selectedItem: PhotosPickerItem?
     @State private var selectedImage: UIImage?
+    @State private var takenDate: Date?
     @State private var isUploading = false
     @State private var errorMessage: String?
 
@@ -50,6 +51,7 @@ struct AddPhotoView: View {
                                 if let data = try? await newItem?.loadTransferable(type: Data.self),
                                    let image = UIImage(data: data) {
                                     selectedImage = image
+                                    takenDate = PhotoDate.taken(from: data)
                                 }
                             }
                         }
@@ -163,7 +165,7 @@ struct AddPhotoView: View {
                 id:            UUID().uuidString,
                 name:          name,
                 cloudinaryURL: url,
-                dateAdded:     Date(),
+                dateAdded:     takenDate ?? Date(),
                 isFavorite:    false,
                 tags:          Array(selectedTags)
             )

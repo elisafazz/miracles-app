@@ -183,7 +183,7 @@ struct BulkImportView: View {
                 id:            UUID().uuidString,
                 name:          "Photo \(index + 1)",
                 cloudinaryURL: url,
-                dateAdded:     Date(),
+                dateAdded:     PhotoDate.taken(from: data) ?? Date(),
                 isFavorite:    false,
                 tags:          []
             )

@@ -6,8 +6,37 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A27B0C1030A1000000A27B0C /* PhotoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A27B0C0230A1000000A27B0C /* PhotoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A27B0C0B30A1000000A27B0C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D708B07A2F6337D900AC7EFD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A27B0C0930A1000000A27B0C;
+			remoteInfo = PhotoWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A27B0C0C30A1000000A27B0C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A27B0C1030A1000000A27B0C /* PhotoWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		D708B0822F6337D900AC7EFD /* Miracles.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Miracles.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A27B0C0230A1000000A27B0C /* PhotoWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PhotoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -18,6 +47,20 @@
 			);
 			target = D708B0812F6337D900AC7EFD /* Miracles */;
 		};
+		A27B0C0330A1000000A27B0C /* Exceptions for "PhotoWidget" folder in "PhotoWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A27B0C0930A1000000A27B0C /* PhotoWidget */;
+		};
+		A27B0C1130A1000000A27B0C /* Exceptions for "Sunzzari" folder in "PhotoWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Config/AppColors.swift,
+			);
+			target = A27B0C0930A1000000A27B0C /* PhotoWidget */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -25,14 +68,35 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D708B1422F6458C800AC7EFD /* Exceptions for "Sunzzari" folder in "Miracles" target */,
+				A27B0C1130A1000000A27B0C /* Exceptions for "Sunzzari" folder in "PhotoWidget" target */,
 			);
 			path = Sunzzari;
+			sourceTree = "<group>";
+		};
+		A27B0C0430A1000000A27B0C /* PhotoWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A27B0C0330A1000000A27B0C /* Exceptions for "PhotoWidget" folder in "PhotoWidget" target */,
+			);
+			path = PhotoWidget;
+			sourceTree = "<group>";
+		};
+		A27B0C0530A1000000A27B0C /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		D708B07F2F6337D900AC7EFD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A27B0C0630A1000000A27B0C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +110,8 @@
 			isa = PBXGroup;
 			children = (
 				D708B0842F6337D900AC7EFD /* Sunzzari */,
+				A27B0C0430A1000000A27B0C /* PhotoWidget */,
+				A27B0C0530A1000000A27B0C /* Shared */,
 				D708B0832F6337D900AC7EFD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				D708B0822F6337D900AC7EFD /* Miracles.app */,
+				A27B0C0230A1000000A27B0C /* PhotoWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,13 +135,16 @@
 				D708B07E2F6337D900AC7EFD /* Sources */,
 				D708B07F2F6337D900AC7EFD /* Frameworks */,
 				D708B0802F6337D900AC7EFD /* Resources */,
+				A27B0C0C30A1000000A27B0C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A27B0C0A30A1000000A27B0C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D708B0842F6337D900AC7EFD /* Sunzzari */,
+				A27B0C0530A1000000A27B0C /* Shared */,
 			);
 			name = Miracles;
 			packageProductDependencies = (
@@ -82,6 +152,29 @@
 			productName = Miracles;
 			productReference = D708B0822F6337D900AC7EFD /* Miracles.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A27B0C0930A1000000A27B0C /* PhotoWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A27B0C0D30A1000000A27B0C /* Build configuration list for PBXNativeTarget "PhotoWidget" */;
+			buildPhases = (
+				A27B0C0830A1000000A27B0C /* Sources */,
+				A27B0C0630A1000000A27B0C /* Frameworks */,
+				A27B0C0730A1000000A27B0C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A27B0C0430A1000000A27B0C /* PhotoWidget */,
+				A27B0C0530A1000000A27B0C /* Shared */,
+			);
+			name = PhotoWidget;
+			packageProductDependencies = (
+			);
+			productName = PhotoWidget;
+			productReference = A27B0C0230A1000000A27B0C /* PhotoWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -95,6 +188,9 @@
 				TargetAttributes = {
 					D708B0812F6337D900AC7EFD = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					A27B0C0930A1000000A27B0C = {
+						CreatedOnToolsVersion = 27.3;
 					};
 				};
 			};
@@ -113,12 +209,20 @@
 			projectRoot = "";
 			targets = (
 				D708B0812F6337D900AC7EFD /* Miracles */,
+				A27B0C0930A1000000A27B0C /* PhotoWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		D708B0802F6337D900AC7EFD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A27B0C0730A1000000A27B0C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -135,7 +239,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A27B0C0830A1000000A27B0C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A27B0C0A30A1000000A27B0C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A27B0C0930A1000000A27B0C /* PhotoWidget */;
+			targetProxy = A27B0C0B30A1000000A27B0C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D708B08B2F6337DC00AC7EFD /* Debug */ = {
@@ -350,6 +469,56 @@
 			};
 			name = Release;
 		};
+		A27B0C0E30A1000000A27B0C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PhotoWidget/PhotoWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 443YCW2Y22;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PhotoWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Miracles;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elisafazzari.miracles.PhotoWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A27B0C0F30A1000000A27B0C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = PhotoWidget/PhotoWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 443YCW2Y22;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PhotoWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Miracles;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elisafazzari.miracles.PhotoWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -367,6 +536,15 @@
 			buildConfigurations = (
 				D708B08E2F6337DC00AC7EFD /* Debug */,
 				D708B08F2F6337DC00AC7EFD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A27B0C0D30A1000000A27B0C /* Build configuration list for PBXNativeTarget "PhotoWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A27B0C0E30A1000000A27B0C /* Debug */,
+				A27B0C0F30A1000000A27B0C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -125,11 +125,13 @@ struct GalleryView: View {
         .sheet(isPresented: $showAddPhoto) {
             AddPhotoView { newPhoto in
                 photos.insert(newPhoto, at: 0)
+                refreshWidget()
             }
         }
         .sheet(isPresented: $showBulkImport) {
             BulkImportView { newPhotos in
                 photos.insert(contentsOf: newPhotos.reversed(), at: 0)
+                refreshWidget()
             }
         }
         .task { await loadPhotos() }
@@ -165,6 +167,10 @@ struct GalleryView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func refreshWidget() {
+        Task { _ = try? await NotionService.shared.fetchPhotos(force: true) }
     }
 
     private func toggleFavorite(_ photo: FamilyPhoto) {

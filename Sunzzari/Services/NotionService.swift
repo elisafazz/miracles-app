@@ -124,6 +124,7 @@ final class NotionService: @unchecked Sendable {
             let photos = parsePhotos(from: data)
             photosCache = (photos, Date())
             saveToDisk(data, name: "photos")
+            PhotoWidgetSync.update(photos)
             return photos
         } catch {
             if let diskData = loadFromDisk(name: "photos") {

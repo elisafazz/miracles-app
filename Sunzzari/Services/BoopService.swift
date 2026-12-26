@@ -32,9 +32,18 @@ final class BoopService: @unchecked Sendable {
     // MARK: - Send
 
     func send(message: String, notificationTitle: String? = nil) async throws {
+        let title = notificationTitle ?? boopTitle
+        try await post(message: message, title: title)
+        // APNs push for instant delivery (ntfy above is the fallback for polling)
+        await StatusService.shared.sendPush(title: title, body: message)
+    }
+
+    var boopTitle: String {
+        "Boop from \(AppIdentity.current?.displayName ?? "Someone") \(HomeBoops.heart)"
+    }
+
+    func post(message: String, title: String) async throws {
         guard let url = URL(string: "\(baseURL)/\(topic)") else { return }
-        let senderName = AppIdentity.current?.displayName ?? "Someone"
-        let title = notificationTitle ?? "Boop from \(senderName) 💛"
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
         req.setValue(title, forHTTPHeaderField: "X-Title")
@@ -45,8 +54,6 @@ final class BoopService: @unchecked Sendable {
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
             throw BoopError.sendFailed
         }
-        // APNs push for instant delivery (ntfy above is the fallback for polling)
-        await StatusService.shared.sendPush(title: title, body: message)
     }
 
     // MARK: - Receive (foreground polling)

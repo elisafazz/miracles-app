@@ -1,19 +1,6 @@
 import SwiftUI
 import UIKit
 
-// Miracles boop presets
-private let homeBoops: [String] = [
-    "SUGALEE AND LA 🐶",
-    "haiiiiiiii 😬",
-    "i do love you 💕",
-    "have a lovely day 🌻",
-    "dump 💩",
-    "need a glass of wine 🍷",
-    "Hangry 👿",
-    "wha doing 🐣",
-    "strong 💪",
-]
-
 struct TodayView: View {
     // Memory = strict date-match (month/day hits); Nudge = strict Tier-3 year-only pick
     @State private var memoryEntries: [BestOfEntry] = []
@@ -238,7 +225,7 @@ struct TodayView: View {
             columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
             spacing: 10
         ) {
-            ForEach(homeBoops, id: \.self) { preset in
+            ForEach(HomeBoops.all, id: \.self) { preset in
                 boopTile(preset)
             }
         }

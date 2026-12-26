@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-/// 4th tab content. Hosts Wine, Restaurants, Activities, On This Day,
+/// 4th tab content. Hosts Gallery, Wine, Restaurants, Activities, On This Day,
 /// Best Of, and Settings.
 struct MoreView: View {
     @State private var notifAuthorized: Bool = true
@@ -19,6 +19,11 @@ struct MoreView: View {
 
                     List {
                         Section("Family") {
+                            NavigationLink {
+                                GalleryView()
+                            } label: {
+                                moreRow(icon: "photo.stack.fill", title: "Gallery", color: .miraclesAccent)
+                            }
                             NavigationLink {
                                 WineHubView()
                             } label: {

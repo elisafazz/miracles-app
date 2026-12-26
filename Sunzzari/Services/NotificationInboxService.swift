@@ -14,6 +14,7 @@ struct InboxEntry: Identifiable, Codable, Equatable {
     let title: String
     let subtitle: String
     var isRead: Bool
+    var storyIDs: [String]?
 }
 
 extension Notification.Name {
@@ -51,20 +52,24 @@ final class NotificationInboxService: @unchecked Sendable {
     }
 
     /// Insert if missing, otherwise refresh title/subtitle/timestamp on an
-    /// existing entry. Preserves `isRead`. Used by aggregating syncs (e.g.
-    /// stories-by-day) so the entry reflects the latest snapshot of that
-    /// bucket without growing inbox cardinality.
-    func upsert(id: String, type: InboxEntryType, title: String, subtitle: String, timestamp: Date = Date()) {
+    /// existing entry. A read entry turns unread only for a story it did not
+    /// hold before. Used by aggregating syncs (e.g. stories-by-day) so the
+    /// entry reflects the latest snapshot of that bucket without growing
+    /// inbox cardinality.
+    func upsert(id: String, type: InboxEntryType, title: String, subtitle: String, timestamp: Date, unseenIDs: [String]) {
         queue.async(flags: .barrier) {
             if let idx = self._entries.firstIndex(where: { $0.id == id }) {
-                let prevRead = self._entries[idx].isRead
+                let old = self._entries[idx]
+                let hasNew = old.storyIDs.map { !Set(unseenIDs).isSubset(of: $0) } ?? (timestamp > old.timestamp)
                 self._entries[idx] = InboxEntry(
                     id: id, type: type, timestamp: timestamp,
-                    title: title, subtitle: subtitle, isRead: prevRead
+                    title: title, subtitle: subtitle, isRead: old.isRead && !hasNew,
+                    storyIDs: unseenIDs
                 )
             } else {
                 let entry = InboxEntry(id: id, type: type, timestamp: timestamp,
-                                       title: title, subtitle: subtitle, isRead: false)
+                                       title: title, subtitle: subtitle, isRead: false,
+                                       storyIDs: unseenIDs)
                 self._entries.insert(entry, at: 0)
             }
             self.persist()
@@ -142,7 +147,11 @@ final class SeenStoriesStore: @unchecked Sendable {
         }
     }
 
+    func unseenIDs(in stories: [StoryPost]) -> [String] {
+        queue.sync { stories.map(\.id).filter { !ids.contains($0) } }
+    }
+
     func unseenCount(in stories: [StoryPost]) -> Int {
-        queue.sync { stories.filter { !ids.contains($0.id) }.count }
+        unseenIDs(in: stories).count
     }
 }

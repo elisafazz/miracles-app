@@ -170,7 +170,8 @@ struct ContentView: View {
 
             // Count UNSEEN stories only — total daily count was misleading
             // once you'd already watched some. Auto-mark read when fully seen.
-            let unseen = SeenStoriesStore.shared.unseenCount(in: bucket)
+            let unseenIDs = SeenStoriesStore.shared.unseenIDs(in: bucket)
+            let unseen = unseenIDs.count
             if unseen == 0 {
                 NotificationInboxService.shared.markRead(entryID)
                 continue
@@ -194,7 +195,8 @@ struct ContentView: View {
                 type: .storyUpdate,
                 title: title,
                 subtitle: subtitle,
-                timestamp: latest.postedAt
+                timestamp: latest.postedAt,
+                unseenIDs: unseenIDs
             )
         }
     }
@@ -221,7 +223,8 @@ struct ContentView: View {
             let person = latest.person
             let dayStr = dayFormatter.string(from: latest.postedAt)
             let entryID = "miracles-story-day-\(person.rawValue)-\(dayStr)"
-            let unseen = SeenStoriesStore.shared.unseenCount(in: bucket)
+            let unseenIDs = SeenStoriesStore.shared.unseenIDs(in: bucket)
+            let unseen = unseenIDs.count
             if unseen == 0 {
                 NotificationInboxService.shared.markRead(entryID)
                 continue
@@ -242,7 +245,8 @@ struct ContentView: View {
                 type: .storyUpdate,
                 title: title,
                 subtitle: subtitle,
-                timestamp: latest.postedAt
+                timestamp: latest.postedAt,
+                unseenIDs: unseenIDs
             )
         }
         await syncBadgeFromInbox()

@@ -117,7 +117,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         let id = notification.request.identifier
-        let content = notification.request.content
 
         // Increment badge for remote pushes (local notifications set their own badge)
         if !id.hasPrefix("miracles-boop-") && !id.hasPrefix("miracles-status-") {
@@ -127,13 +126,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             }
         }
 
-        // Mirror notification into the in-app inbox for foreground arrivals.
-        // BoopService already appends from its polling path; this catches APNs
-        // deliveries that bypass polling (push lands while app is foreground).
-        if id.hasPrefix("miracles-boop-") {
-            NotificationInboxService.shared.append(
-                id: id, type: .boop, title: "Boop! 💛", subtitle: content.body
-            )
+        if notification.request.trigger is UNPushNotificationTrigger {
+            // The push has no boop ID, so the inbox takes the boop from ntfy.
+            Task { await BoopService.shared.checkForBoops(showsBanner: false) }
         } else if id == "miracles-weekly-bestof" {
             NotificationInboxService.shared.append(
                 id: weeklyInboxID(), type: .weeklyBestOf,
@@ -159,7 +154,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        if response.notification.request.content.userInfo["destination"] as? String == "weekly-bestof" {
+        let content = response.notification.request.content
+        BoopService.shared.markOpened(title: content.title, body: content.body)
+        if content.userInfo["destination"] as? String == "weekly-bestof" {
             AppDelegate.pendingWeeklyBestOfDeepLink = true
             NotificationCenter.default.post(name: .openWeeklyBestOf, object: nil)
         }

@@ -4,7 +4,7 @@ import WidgetKit
 
 struct PhotoEntry: TimelineEntry {
     enum Content {
-        case photo(UIImage, faces: FaceBox?, date: String?)
+        case photo(UIImage, faces: FaceBox?)
         case message(String)
     }
 
@@ -55,8 +55,7 @@ struct PhotoProvider: TimelineProvider {
 
     private func content(_ photo: WidgetPhoto?) -> PhotoEntry.Content {
         guard let photo, let image = PhotoFiles.image(photo) else { return .message("Photos load when you are online") }
-        let date = photo.day.flatMap(schedule.date(fromDay:))?.formatted(.dateTime.month(.wide).day().year())
-        return .photo(image, faces: photo.faces, date: date)
+        return .photo(image, faces: photo.faces)
     }
 
     private func withBoop(_ boop: BoopStatus?, _ entry: PhotoEntry, before next: Date) -> [PhotoEntry] {

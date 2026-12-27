@@ -1,10 +1,6 @@
 import Foundation
 import UIKit
 
-enum BoopError: Error {
-    case sendFailed
-}
-
 private struct NtfyEvent: Codable {
     let id: String
     let time: Int
@@ -18,7 +14,7 @@ final class BoopService: @unchecked Sendable {
     static let shared = BoopService()
     private init() {}
 
-    private let baseURL = "https://ntfy.sh"
+    private let baseURL = BoopSender.server
     private let topic = Constants.Boop.topic
     private let lastCheckKey = "miracles_boop_last_check"
     private let handledKey = "miracles_boop_handled"
@@ -26,38 +22,10 @@ final class BoopService: @unchecked Sendable {
     private let overlap = 300
     private let lock = NSLock()
 
-    /// Stable 6-char device tag used to filter out own sent messages
-    private var deviceTag: String {
-        let raw = UIDevice.current.identifierForVendor?.uuidString
-            .replacingOccurrences(of: "-", with: "").lowercased() ?? "unknown"
-        return String(raw.prefix(6))
-    }
-
     // MARK: - Send
 
     func send(message: String, notificationTitle: String? = nil) async throws {
-        let title = notificationTitle ?? boopTitle
-        try await post(message: message, title: title)
-        // APNs push for instant delivery (ntfy above is the fallback for polling)
-        await StatusService.shared.sendPush(title: title, body: message)
-    }
-
-    var boopTitle: String {
-        "Boop from \(AppIdentity.current?.displayName ?? "Someone") \(HomeBoops.heart)"
-    }
-
-    func post(message: String, title: String) async throws {
-        guard let url = URL(string: "\(baseURL)/\(topic)") else { return }
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue(title, forHTTPHeaderField: "X-Title")
-        req.setValue("high", forHTTPHeaderField: "X-Priority")
-        req.setValue("boop,\(deviceTag)", forHTTPHeaderField: "X-Tags")
-        req.httpBody = message.data(using: .utf8)
-        let (_, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
-            throw BoopError.sendFailed
-        }
+        try await BoopSender.send(message: message, title: notificationTitle ?? BoopSender.title)
     }
 
     // MARK: - Receive (foreground polling)
@@ -101,6 +69,7 @@ final class BoopService: @unchecked Sendable {
             .components(separatedBy: "\n")
             .filter { !$0.isEmpty } ?? []
 
+        let deviceTag = BoopSender.deviceTag
         for line in lines {
             guard
                 let lineData = line.data(using: .utf8),

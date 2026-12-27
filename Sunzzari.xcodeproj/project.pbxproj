@@ -58,6 +58,9 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Config/AppColors.swift,
+				Config/AppIdentity.swift,
+				Config/Constants.swift,
+				Config/Secrets.swift,
 			);
 			target = A27B0C0930A1000000A27B0C /* PhotoWidget */;
 		};

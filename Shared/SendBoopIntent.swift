@@ -1,12 +1,9 @@
 import AppIntents
 import WidgetKit
 
-nonisolated struct SendBoopIntent: LiveActivityIntent {
+nonisolated struct SendBoopIntent: AppIntent {
     static let title: LocalizedStringResource = "Send a boop"
     static let isDiscoverable = false
-
-    @available(iOS 27.0, *)
-    static var allowedExecutionTargets: IntentExecutionTargets { [.main] }
 
     @Parameter(title: "Boop") var message: String
 
@@ -17,7 +14,7 @@ nonisolated struct SendBoopIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
-        await WidgetBoopSender.send(message)
+        await BoopSender.tap(message)
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetPhotoStore.widgetKind)
         return .result()
     }

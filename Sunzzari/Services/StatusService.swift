@@ -38,18 +38,7 @@ final class StatusService: @unchecked Sendable {
     // MARK: - Identity routing
 
     private func pageID(for person: MiraclesPerson) -> String {
-        switch person {
-        case .elisa:  return Constants.Status.elisaPageID
-        case .mom:    return Constants.Status.momPageID
-        case .sister: return Constants.Status.sisterPageID
-        }
-    }
-
-    /// Page IDs for the other 2 family members (used for push fan-out).
-    /// Skips empty IDs so a not-yet-configured page does not get a request.
-    private func otherPageIDs(for person: MiraclesPerson) -> [String] {
-        let all: [MiraclesPerson] = [.elisa, .mom, .sister]
-        return all.filter { $0 != person }.map(pageID(for:)).filter { !$0.isEmpty }
+        person.statusPageID
     }
 
     // MARK: - Update location
@@ -102,44 +91,7 @@ final class StatusService: @unchecked Sendable {
     /// Fetches each recipient's DeviceToken from Notion, then POSTs to the push endpoint.
     /// Sends are run in parallel; failures on one recipient do not block the other.
     func sendPush(title: String, body: String) async {
-        guard let me = AppIdentity.current else { return }
-        let recipients = otherPageIDs(for: me)
-        guard !recipients.isEmpty else { return }
-
-        await withTaskGroup(of: Void.self) { group in
-            for pageID in recipients {
-                group.addTask { [weak self] in
-                    await self?.sendPushTo(pageID: pageID, title: title, body: body)
-                }
-            }
-        }
-    }
-
-    private func sendPushTo(pageID: String, title: String, body: String) async {
-        guard let token = await fetchDeviceToken(pageID: pageID), !token.isEmpty else { return }
-        guard let url = URL(string: Constants.Status.pushEndpoint) else { return }
-
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        // TODO(miracles-phase-5): miracles-backend may rename this header to X-Miracles-Secret. Coordinate with backend repo before deploy.
-        req.setValue(Constants.Status.pushSecret, forHTTPHeaderField: "X-Sunzzari-Secret")
-        let payload: [String: String] = ["title": title, "body": body, "deviceToken": token]
-        req.httpBody = try? JSONSerialization.data(withJSONObject: payload)
-        _ = try? await URLSession.shared.data(for: req)
-    }
-
-    private func fetchDeviceToken(pageID: String) async -> String? {
-        guard let url = URL(string: "\(notionBase)/pages/\(pageID)") else { return nil }
-        var req = URLRequest(url: url)
-        req.httpMethod = "GET"
-        notionHeaders.forEach { req.setValue($1, forHTTPHeaderField: $0) }
-        guard let (data, _) = try? await URLSession.shared.data(for: req),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let props = json["properties"] as? [String: Any],
-              let rtArr = (props["DeviceToken"] as? [String: Any])?["rich_text"] as? [[String: Any]]
-        else { return nil }
-        return rtArr.compactMap { $0["plain_text"] as? String }.joined().nilIfEmpty
+        await PushSender.send(title: title, body: body)
     }
 
     // MARK: - Shared Today pick (Today tab unification)
